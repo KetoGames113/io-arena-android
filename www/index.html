@@ -240,12 +240,15 @@ code{direction:ltr;unicode-bidi:embed;background:#0a0618;color:var(--cy);padding
 <main>
 <nav class="tabs" id="tabs">
 <button data-t="lib" class="on"><span><svg class="i"><use href="#i-game"></use></svg></span>مكتبتي</button>
+<button data-t="store"><span><svg class="i"><use href="#i-download"></use></svg></span>المتجر</button>
 <button data-t="ai"><span><svg class="i"><use href="#i-bot"></use></svg></span>صانع AI</button>
 <button data-t="fr"><span><svg class="i"><use href="#i-users"></use></svg></span>أصدقاء<b class="nb" id="frNb" hidden=""></b></button>
 <button data-t="chat"><span><svg class="i"><use href="#i-chat"></use></svg></span>دردشة<b class="nb" id="chNb" hidden=""></b></button>
 <button data-t="acc"><span><svg class="i"><use href="#i-user"></use></svg></span>حسابي</button>
 <button data-t="sys"><span><svg class="i"><use href="#i-gear"></use></svg></span>النظام</button>
 </nav>
+
+<section id="t-store" hidden=""><h2>المتجر</h2><button class="btn g sm" id="stSend">⬆ أرسل لعبتك للمراجعة</button><p class="empty" id="stMsg"></p><div class="grid" id="stBox"></div></section>
 
 <section id="t-lib">
 <div class="fchips subnav"><button data-v="lib" class="on"><svg class="i"><use href="#i-game"></use></svg> مكتبتي</button><button data-v="add"><svg class="i"><use href="#i-download"></use></svg> إضافة</button></div>
@@ -945,8 +948,8 @@ if(P){if(!P.Filesystem||!P.Share)return toast('حدّث التطبيق (APK) ل�
 var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
 function dlBlob(name,text,type){saveFile(name,new Blob([text],{type:type||'application/octet-stream'}))}
 $('dl').onclick=function(){dlBlob('io-arena-pro-prompt.txt',getPrompt(),'text/plain;charset=utf-8')};
-var GRP={lib:'lib',add:'lib',ai:'ai',fr:'fr',chat:'chat',aw:'acc',acc:'acc',sys:'sys'},VW=['lib','add','ai','fr','chat','aw','acc','sys'];
-function goTab(v){if(!GRP[v])v='lib';var g=GRP[v];Array.prototype.forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===g)});VW.forEach(function(k){$('t-'+k).hidden=k!==v});if(v==='sys')meterUp();if(v==='acc')accUi();if(v==='aw')awUi();if(v==='fr'){frUi();mpUi()}if(v==='chat')chTabUi();scrollTo(0,0)}
+var GRP={lib:'lib',add:'lib',ai:'ai',fr:'fr',chat:'chat',aw:'acc',acc:'acc',sys:'sys'},VW=['lib','add','ai','fr','chat','aw','acc','sys','store'];
+function goTab(v){GRP.store='store';if(!GRP[v])v='lib';var g=GRP[v];Array.prototype.forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===g)});VW.forEach(function(k){$('t-'+k).hidden=k!==v});if(v==='sys')meterUp();if(v==='acc')accUi();if(v==='aw')awUi();if(v==='fr'){frUi();mpUi()}if(v==='chat')chTabUi();scrollTo(0,0)}
 $('tabs').onclick=function(e){var bt=e.target.closest('button');if(!bt||!bt.dataset.t)return;goTab(bt.dataset.t)};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.subnav button');if(b&&b.dataset.v)goTab(b.dataset.v)});
 $('q').addEventListener('input',function(){F.q=this.value.trim();render()});
