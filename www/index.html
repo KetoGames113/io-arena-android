@@ -1241,6 +1241,9 @@ function zipExport(){var l=lib().filter(function(g){return g&&g.html&&(g.type===
  var fs=l.map(function(g){var b=String(g.id).replace(/[^\w.-]/g,'_').slice(0,60)||'item',nm=dir[g.type]+'/'+b+'.html',k=1;while(used[nm])nm=dir[g.type]+'/'+b+'-'+(++k)+'.html';used[nm]=1;idx.push({file:nm,id:g.id,type:g.type,name:g.name,version:g.version});return{name:nm,data:enc.encode(g.html)}});
  fs.push({name:'io-arena-pack.json',data:enc.encode(JSON.stringify({app:'io-arena',kind:'pack',v:1,items:idx},null,1))});
  zipBuild(fs).then(function(bl){var d=new Date();saveFile('io-arena-pack-'+d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)+'.zip',bl);toast('تم تصدير '+l.length+' عنصر (ألعاب وإضافات ومظاهر فقط)')}).catch(function(e){toast('تعذر إنشاء الأرشيف: '+(e.message||e),true)})}
+function builtin(){try{if(localStorage.getItem('io:builtin')==='1')return}catch(e){return}
+var F=['neon-swarm','fleet-war-3d','mini-coop-3d','ps4-console'];
+Promise.all(F.map(function(n){return fetch('builtin/'+n+'.html').then(function(r){if(!r.ok)throw 0;return r.text()})})).then(function(all){if(_bulk)return;var B=_bulk={ok:0,fail:[]};all.forEach(function(h,i){if(!lib().some(function(g){return g.id===F[i]}))install(h,F[i]+'.html',true)});_bulk=null;render();meterUp();if(!B.fail.length)localStorage.setItem('io:builtin','1')}).catch(function(){_bulk=null})}
 function zipImport(f){if(!f)return;if(f.size>40e6)return toast('الأرشيف كبير جدا (الحد 40 ميجابايت)',true);var r=new FileReader();r.onerror=function(){toast('تعذر قراءة الملف',true)};r.onload=function(){var es;try{es=zipRead(r.result)}catch(e){return toast('ملف ZIP غير صالح: '+(e.message||e),true)}
   var hs=es.filter(function(e){return /\.html?$/i.test(e.name)&&!/(^|\/)(\.|__MACOSX)/.test(e.name)});if(!hs.length)return toast('لا توجد ملفات HTML داخل الأرشيف',true);if(_bulk)return toast('استيراد آخر قيد التنفيذ',true);
   var B=_bulk={ok:0,fail:[]},tot=0,dec=new TextDecoder();
@@ -1804,7 +1807,11 @@ function vcPush(){var f=$('fr');if(!cur||!f||!f.contentWindow)return;f.contentWi
 function vcBtns(bx){if(!VC.on)mkb(bx,'@mic تشغيل المايك',vcStart,'g');else{mkb(bx,VC.m?'@micoff فتح المايك':'@mic كتم',function(){vcMute(!VC.m)},'g');mkb(bx,'@micoff إيقاف المايك',vcStop,'d')}}
 $('vcb').onclick=function(){VC.on?vcMute(!VC.m):vcStart()};$('vcf').onclick=function(){vcMute(!VC.m)};
 var hr=new Date().getHours();var GREET=(hr>=5&&hr<12)?'صباح الخير':(hr>=12&&hr<17)?'مساء النور':(hr>=17&&hr<23)?'مساء الخير':'ليلة سعيدة';
-idbOpen().then(function(){return loadLib()}).catch(function(){}).then(function(){var t=store_theme();if(t)applyTheme(t,true);else render();meterUp();
+function builtin(){var L=[{"file": "neon-swarm.html", "id": "neon-swarm", "version": "1.9.1"}, {"file": "ps4-console.html", "id": "ps4-console", "version": "1.7.0"}, {"file": "fleet-war-3d.html", "id": "fleet-war-3d", "version": "1.11.0"}, {"file": "mini-coop-3d.html", "id": "mini-coop-3d", "version": "1.13.0"}];
+ var need=L.filter(function(b){var g=lib().find(function(x){return x.id===b.id});return !g||String(g.version).localeCompare(b.version,undefined,{numeric:true})<0}),K=pk('io-builtin'),V=JSON.stringify(L);
+ try{if(localStorage.getItem(K)===V)return}catch(e){}
+ Promise.all(need.map(function(b){return fetch('builtin/'+b.file).then(function(r){if(!r.ok)throw 0;return r.text()})})).then(function(a){if(_bulk)return;_bulk={ok:0,fail:[]};try{a.forEach(function(h,i){install(h,need[i].file,true)})}finally{var ok=!_bulk.fail.length;_bulk=null}render();meterUp();if(ok)try{localStorage.setItem(K,V)}catch(e){}}).catch(function(){})}
+idbOpen().then(function(){return loadLib()}).catch(function(){}).then(function(){var t=store_theme();if(t)applyTheme(t,true);else render();meterUp();builtin();builtin();
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  try{var le=Number(localStorage.getItem('io:lastExp')||0);if(!le)localStorage.setItem('io:lastExp',String(Date.now()));else if(lib().length&&Date.now()-le>14*864e5)toast('مرّ أكثر من أسبوعين على آخر نسخة احتياطية. صدّر مكتبتك من تبويب «النظام».')}catch(e){}
  lbBoot();mpAuto();invUi();window.__booted=true;tourAuto()});
