@@ -378,7 +378,7 @@ code{direction:ltr;unicode-bidi:embed;background:#0a0618;color:var(--cy);padding
 <div class="meter"><i id="meter"></i></div>
 <p class="muted" id="meterTxt"></p>
 <div class="row"><button class="btn g sm" id="exp"><svg class="i"><use href="#i-download"></use></svg> تصدير مكتبة كاملة</button><button class="btn sm" id="imp"><svg class="i"><use href="#i-upload"></use></svg> استيراد نسخة</button><input type="file" id="impf" accept=".json" hidden=""></div>
-<div class="row"><button class="btn g sm" id="zipExp"><svg class="i"><use href="#i-download"></use></svg> تصدير ZIP (ألعاب وإضافات ومظاهر)</button><button class="btn sm" id="zipImp"><svg class="i"><use href="#i-upload"></use></svg> استيراد ZIP</button><input type="file" id="zipFile" accept=".zip" hidden=""></div>
+<button type="button" class="btn g sm" onclick="IOHtmlExport()">⬇ تنزيل لعبة كـ HTML</button><div class="row"><button class="btn g sm" id="zipExp"><svg class="i"><use href="#i-download"></use></svg> تصدير ZIP (ألعاب وإضافات ومظاهر)</button><button class="btn sm" id="zipImp"><svg class="i"><use href="#i-upload"></use></svg> استيراد ZIP</button><input type="file" id="zipFile" accept=".zip" hidden=""></div>
 <p class="muted">أرشيف ZIP يحوي ملفات الألعاب والتعديلات والمظاهر فقط (بدون الحسابات أو التقدم أو الأصدقاء أو الدردشات). يمكنك أيضا إسقاطه أو اختياره من «إضافة».</p>
 <p class="muted">المكتبة تُخزَّن في قاعدة بيانات المتصفح (IndexedDB) بحد 50 ميجابايت للمنصة، وتطلب المنصة تخزينا دائما حتى لا يمسحها المتصفح. التصدير يحفظ كل الإضافات + المفضلة + الإحصائيات في ملف واحد. استورده على أي جهاز آخر.</p></div>
 <div class="card"><b><svg class="i"><use href="#i-download"></use></svg> تثبيت المنصة كتطبيق</b>
@@ -940,7 +940,10 @@ $('demoT').onclick=function(){install(DEMO_T,'demo-theme',true)};
 $('demo').onclick=function(){install(DEMO,'demo',true)};
 $('pv').textContent=PROMPT;$('mfx').textContent=MANIFEST_EX;
 $('cp').onclick=function(){var ok=function(){$('cpm').innerHTML='<div class="msg ok">تم النسخ ✓ — ألصقه في أي AI واكتب فكرتك في آخره.</div>'};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(getPrompt()).then(ok,fb)}else fb();function fb(){var t=document.createElement('textarea');t.value=getPrompt();document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){$('cpm').innerHTML='<div class="msg er">حدد النص من المعاينة وانسخه يدوياً.</div>'}t.remove()}};
-function dlBlob(name,text,type){var b=new Blob([text],{type:type||'application/octet-stream'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+function saveFile(name,blob){var C=window.Capacitor,P=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins;
+if(P){if(!P.Filesystem||!P.Share)return toast('حدّث التطبيق (APK) لتفعيل حفظ الملفات',true);var r=new FileReader();r.onload=function(){P.Filesystem.writeFile({path:name,data:r.result.split(',')[1],directory:'CACHE'}).then(function(w){return P.Share.share({title:name,files:[w.uri]})}).catch(function(e){if(!/cancel/i.test(e&&e.message))toast('تعذر حفظ الملف: '+(e.message||e),true)})};r.readAsDataURL(blob);return}
+var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+function dlBlob(name,text,type){saveFile(name,new Blob([text],{type:type||'application/octet-stream'}))}
 $('dl').onclick=function(){dlBlob('io-arena-pro-prompt.txt',getPrompt(),'text/plain;charset=utf-8')};
 var GRP={lib:'lib',add:'lib',ai:'ai',fr:'fr',chat:'chat',aw:'acc',acc:'acc',sys:'sys'},VW=['lib','add','ai','fr','chat','aw','acc','sys'];
 function goTab(v){if(!GRP[v])v='lib';var g=GRP[v];Array.prototype.forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===g)});VW.forEach(function(k){$('t-'+k).hidden=k!==v});if(v==='sys')meterUp();if(v==='acc')accUi();if(v==='aw')awUi();if(v==='fr'){frUi();mpUi()}if(v==='chat')chTabUi();scrollTo(0,0)}
@@ -1226,10 +1229,15 @@ function zipBuild(fs){var d=new Date(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)
 function zipRead(buf){var u=new Uint8Array(buf),dv=new DataView(buf),eo=-1;for(var i=u.length-22;i>=Math.max(0,u.length-65558);i--)if(dv.getUint32(i,true)===0x06054b50){eo=i;break}if(eo<0)throw new Error('ليس أرشيف ZIP');var n=dv.getUint16(eo+10,true),p=dv.getUint32(eo+16,true),es=[],dec=new TextDecoder();if(n>2000)throw new Error('عدد ملفات كبير');
  for(var k=0;k<n;k++){if(p+46>u.length||dv.getUint32(p,true)!==0x02014b50)throw new Error('فهرس الأرشيف تالف');var fl=dv.getUint16(p+8,true),m=dv.getUint16(p+10,true),crc=dv.getUint32(p+16,true),cs=dv.getUint32(p+20,true),us=dv.getUint32(p+24,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),nm=dec.decode(u.subarray(p+46,p+46+nl));p+=46+nl+el+cl;
   if(cs===0xFFFFFFFF||us===0xFFFFFFFF||lo===0xFFFFFFFF)throw new Error('ZIP64 غير مدعوم');if(lo+30>u.length)throw new Error('الأرشيف تالف');var ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);if(ds+cs>u.length)throw new Error('الأرشيف تالف');es.push({name:nm,enc:!!(fl&1),m:m,crc:crc,us:us,data:u.subarray(ds,ds+cs)})}return es}
+function htmlExport(){var l=lib().filter(function(g){return g&&g.html});if(!l.length)return toast('لا توجد ألعاب مرفوعة',true);
+var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99999;background:#060913ee;overflow:auto;padding:48px 16px';
+function btn(t,f){var x=document.createElement('button');x.textContent=t;x.style.cssText='display:block;width:100%;margin:8px 0;padding:14px;border-radius:12px;border:2px solid #2f2460;background:#141026;color:#fff';x.onclick=f;o.appendChild(x)}
+btn('✕ إغلاق',function(){o.remove()});l.forEach(function(g){var n=String(g.name||g.title||'game').replace(/[\\/:*?"<>|]+/g,'-');btn('⬇ '+n,function(){saveFile(n+'.html',new Blob([g.html],{type:'text/html'}))})});document.body.appendChild(o)}
+window.IOHtmlExport=htmlExport;
 function zipExport(){var l=lib().filter(function(g){return g&&g.html&&(g.type==='game'||g.type==='mod'||g.type==='theme')});if(!l.length)return toast('لا توجد ألعاب أو إضافات أو مظاهر للتصدير',true);var dir={game:'games',mod:'mods',theme:'themes'},used={},enc=new TextEncoder(),idx=[];
  var fs=l.map(function(g){var b=String(g.id).replace(/[^\w.-]/g,'_').slice(0,60)||'item',nm=dir[g.type]+'/'+b+'.html',k=1;while(used[nm])nm=dir[g.type]+'/'+b+'-'+(++k)+'.html';used[nm]=1;idx.push({file:nm,id:g.id,type:g.type,name:g.name,version:g.version});return{name:nm,data:enc.encode(g.html)}});
  fs.push({name:'io-arena-pack.json',data:enc.encode(JSON.stringify({app:'io-arena',kind:'pack',v:1,items:idx},null,1))});
- zipBuild(fs).then(function(bl){var u=URL.createObjectURL(bl),a=document.createElement('a'),d=new Date();a.href=u;a.download='io-arena-pack-'+d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)+'.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);toast('تم تصدير '+l.length+' عنصر (ألعاب وإضافات ومظاهر فقط)')}).catch(function(e){toast('تعذر إنشاء الأرشيف: '+(e.message||e),true)})}
+ zipBuild(fs).then(function(bl){var d=new Date();saveFile('io-arena-pack-'+d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)+'.zip',bl);toast('تم تصدير '+l.length+' عنصر (ألعاب وإضافات ومظاهر فقط)')}).catch(function(e){toast('تعذر إنشاء الأرشيف: '+(e.message||e),true)})}
 function zipImport(f){if(!f)return;if(f.size>40e6)return toast('الأرشيف كبير جدا (الحد 40 ميجابايت)',true);var r=new FileReader();r.onerror=function(){toast('تعذر قراءة الملف',true)};r.onload=function(){var es;try{es=zipRead(r.result)}catch(e){return toast('ملف ZIP غير صالح: '+(e.message||e),true)}
   var hs=es.filter(function(e){return /\.html?$/i.test(e.name)&&!/(^|\/)(\.|__MACOSX)/.test(e.name)});if(!hs.length)return toast('لا توجد ملفات HTML داخل الأرشيف',true);if(_bulk)return toast('استيراد آخر قيد التنفيذ',true);
   var B=_bulk={ok:0,fail:[]},tot=0,dec=new TextDecoder();
@@ -1961,4 +1969,5 @@ window.IOUpdater={version:CUR,platform:PLAT,check:check,_decide:decide,_cmp:cmp}
 setTimeout(check,2000);
 })();
 </script>
+<script src="store/store.js"></script>
 </body></html>
