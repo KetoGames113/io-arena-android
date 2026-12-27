@@ -4,7 +4,7 @@
 {
  "id": "ps4-console",
  "name": "PS4 Console",
- "version": "1.7.0",
+ "version": "1.8.0",
  "author": "IO ARENA",
  "type": "theme",
  "icon": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='#00308f'/><g fill='none' stroke-width='5' stroke-linecap='round'><path d='M12 24l7-12 7 12z' stroke='#4cc7a0'/><circle cx='47' cy='18' r='7' stroke='#ee5566'/><path d='M12 40l14 14M26 40L12 54' stroke='#7aa6f0'/><rect x='40' y='40' width='14' height='14' stroke='#e08ccd'/></g></svg>",
@@ -318,7 +318,7 @@ var PAIRS=[["سيرفر مفتوح لأي لاعب في العالم، يتجه�
 var d=document,R=d.documentElement,Q=function(s,r){return(r||d).querySelector(s)},A=function(s,r){return[].slice.call((r||d).querySelectorAll(s))};
 function mk(t,c,x){var e=d.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null}
-var LG=ls('ps4lang')==='ar'?'ar':'en',rtl=LG==='ar';
+var LG=ls('ps4lang')==='en'?'en':'ar',rtl=LG==='ar';
 R.lang=LG;R.dir=rtl?'rtl':'ltr';
 var S={en:{fs:'⛶ Full screen',folder:'Folder',open:'Open',close:'Close',rename:'Rename',del:'Delete',addTo:'Add to folder',fname:'New folder name',create:'Create folder',remove:'Remove from folder',cancel:'Cancel',ok:'OK',renameF:'Rename folder',added:'Added to folder: ',removed:'Removed from folder',fdel:'Folder deleted',disp:'Display & Sound',lang:'Language',uisz:'UI size',reset:'Reset size',snd:'Sound effects: ',bgm:'Background motion: ',mus:'Music: ',muv:'Music volume',on:'On',off:'Off',am:'AM',pm:'PM',player:'Player',vol:'Effects volume',help:'Keyboard & controller',keys:'✕ / Enter = select|○ / Esc = back|△ or / = search|□ or F = favorite|L1 R1 or Q E = switch tab|Arrows = move|Mouse wheel or drag = scroll tiles|Home / End = first / last tile|M = music on/off|[ ] = UI size|? = this help',ctl:'Press ? for keyboard and controller help.'},
 ar:{fs:'⛶ ملء الشاشة',folder:'مجلد',open:'فتح',close:'إغلاق',rename:'إعادة تسمية',del:'حذف',addTo:'إضافة إلى مجلد',fname:'اسم المجلد الجديد',create:'إنشاء مجلد',remove:'إزالة من المجلد',cancel:'إلغاء',ok:'موافق',renameF:'إعادة تسمية المجلد',added:'تمت الإضافة إلى المجلد: ',removed:'تمت الإزالة من المجلد',fdel:'تم حذف المجلد',disp:'العرض والصوت',lang:'اللغة',uisz:'حجم الواجهة',reset:'إعادة الضبط',snd:'المؤثرات: ',bgm:'حركة الخلفية: ',mus:'الموسيقى: ',muv:'مستوى الموسيقى',on:'يعمل',off:'مكتوم',am:'ص',pm:'م',player:'لاعب',vol:'مستوى المؤثرات',help:'الكيبورد واليد',keys:'✕ / Enter = اختيار|○ / Esc = رجوع|△ أو / = بحث|□ أو F = مفضلة|L1 R1 أو Q E = تبديل التبويب|الأسهم = تنقل|عجلة الماوس أو السحب = تمرير المربعات|Home / End = أول / آخر مربع|M = تشغيل/إيقاف الموسيقى|[ ] = حجم الواجهة|? = هذه المساعدة',ctl:'اضغط ? لمساعدة الكيبورد واليد.'}};

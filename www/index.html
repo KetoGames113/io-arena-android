@@ -244,6 +244,8 @@ h2 svg{color:var(--cy)}
 #tabs button{font-size:12px;font-weight:700}
 #tabs button svg{width:24px;height:24px}
 .empty,.muted{color:#c9c2ea}
+html body #tabs{max-width:100%!important;min-width:0!important;box-sizing:border-box!important;gap:2px!important;overflow-x:auto}
+html body #tabs>button{flex:1 1 0!important;min-width:0!important;margin:0!important;padding-inline:1px!important;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){body::before{animation:none}}
 </style>
 </head>
@@ -1825,11 +1827,12 @@ function vcPush(){var f=$('fr');if(!cur||!f||!f.contentWindow)return;f.contentWi
 function vcBtns(bx){if(!VC.on)mkb(bx,'@mic تشغيل المايك',vcStart,'g');else{mkb(bx,VC.m?'@micoff فتح المايك':'@mic كتم',function(){vcMute(!VC.m)},'g');mkb(bx,'@micoff إيقاف المايك',vcStop,'d')}}
 $('vcb').onclick=function(){VC.on?vcMute(!VC.m):vcStart()};$('vcf').onclick=function(){vcMute(!VC.m)};
 var hr=new Date().getHours();var GREET=(hr>=5&&hr<12)?'صباح الخير':(hr>=12&&hr<17)?'مساء النور':(hr>=17&&hr<23)?'مساء الخير':'ليلة سعيدة';
-function builtin(){var L=[{"file": "neon-swarm.html", "id": "neon-swarm", "version": "1.9.1"}, {"file": "ps4-console.html", "id": "ps4-console", "version": "1.7.0"}, {"file": "fleet-war-3d.html", "id": "fleet-war-3d", "version": "1.11.0"}, {"file": "mini-coop-3d.html", "id": "mini-coop-3d", "version": "1.13.0"}];
+function builtin(){var L=[{"file": "neon-swarm.html", "id": "neon-swarm", "version": "1.9.1"}, {"file": "ps4-console.html", "id": "ps4-console", "version": "1.8.0"}, {"file": "fleet-war-3d.html", "id": "fleet-war-3d", "version": "1.11.0"}, {"file": "mini-coop-3d.html", "id": "mini-coop-3d", "version": "1.13.0"}];
  var need=L.filter(function(b){var g=lib().find(function(x){return x.id===b.id});return !g||String(g.version).localeCompare(b.version,undefined,{numeric:true})<0}),K=pk('io-builtin'),V=JSON.stringify(L);
  try{if(localStorage.getItem(K)===V)return}catch(e){}
  Promise.all(need.map(function(b){return fetch('builtin/'+b.file).then(function(r){if(!r.ok)throw 0;return r.text()})})).then(function(a){if(_bulk)return;_bulk={ok:0,fail:[]};try{a.forEach(function(h,i){install(h,need[i].file,true)})}finally{var ok=!_bulk.fail.length;_bulk=null}render();meterUp();if(ok)try{localStorage.setItem(K,V)}catch(e){}}).catch(function(){})}
-idbOpen().then(function(){return loadLib()}).catch(function(){}).then(function(){var t=store_theme();if(t)applyTheme(t,true);else render();meterUp();builtin();builtin();
+idbOpen().then(function(){return loadLib()}).catch(function(){}).then(function(){var t=store_theme();if(t)applyTheme(t,true);else render();meterUp();builtin();
+ (function(){var n=0,iv=setInterval(function(){var g=lib().find(function(x){return x.id==='ps4-console'&&x.version==='1.8.0'});if(!g){if(++n>60)clearInterval(iv);return}clearInterval(iv);var K=pk('io-ps4-default');try{if(localStorage.getItem(K))return;localStorage.setItem(K,'1')}catch(e){return}if(!store_theme()){trust(g);setTheme(g.id);reloadUi()}},500)})();
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  try{var le=Number(localStorage.getItem('io:lastExp')||0);if(!le)localStorage.setItem('io:lastExp',String(Date.now()));else if(lib().length&&Date.now()-le>14*864e5)toast('مرّ أكثر من أسبوعين على آخر نسخة احتياطية. صدّر مكتبتك من تبويب «النظام».')}catch(e){}
  lbBoot();mpAuto();invUi();window.__booted=true;tourAuto()});
